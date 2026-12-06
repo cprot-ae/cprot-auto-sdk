@@ -1,0 +1,33 @@
+name: Build Windows EXE Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Compile sdk.exe
+        run: |
+          cl /std:c++17 /O2 /EHsc /MT sdk.cpp /Fe:sdk.exe
+          mkdir cprot-auto-sdk-win64
+          copy sdk.exe cprot-auto-sdk-win64\sdk.exe
+          xcopy /E /I sdk cprot-auto-sdk-win64\sdk
+          copy README.md cprot-auto-sdk-win64\README.md
+          copy LICENSE cprot-auto-sdk-win64\LICENSE
+          Compress-Archive -Path cprot-auto-sdk-win64\* -DestinationPath cprot-auto-sdk-v1.0.0-win64.zip
+      - name: Upload to Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload ${{ github.ref_name }} sdk.exe cprot-auto-sdk-v1.0.0-win64.zip --clobber

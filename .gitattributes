@@ -1,0 +1,4 @@
+*.cpp linguist-language=C++
+*.hpp linguist-language=C++
+sdk/* linguist-vendored
+CMakeLists.txt linguist-vendored
